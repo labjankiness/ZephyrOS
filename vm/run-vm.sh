@@ -34,6 +34,43 @@ latest_iso() {
     ls -1t "$ISO_DIR"/zephyros*.iso 2>/dev/null | head -n 1
 }
 
+find_uefi_code() {
+    for p in \
+        "${VM_UEFI_CODE:-}" \
+        "/usr/share/OVMF/OVMF_CODE.secboot.fd" \
+        "/usr/share/OVMF/OVMF_CODE_4M.secboot.fd" \
+        "/usr/share/OVMF/OVMF_CODE_4M.fd" \
+        "/usr/share/OVMF/OVMF_CODE.fd" \
+        "/usr/share/edk2/ovmf/OVMF_CODE.secboot.fd" \
+        "/usr/share/edk2-ovmf/x64/OVMF_CODE.secboot.fd" \
+        "/usr/share/edk2-ovmf/x64/OVMF_CODE.fd"; do
+        if [ -n "$p" ] && [ -f "$p" ]; then
+            echo "$p"
+            return 0
+        fi
+    done
+    return 1
+}
+
+find_uefi_vars_template() {
+    for p in \
+        "${VM_UEFI_VARS_TEMPLATE:-}" \
+        "/usr/share/OVMF/OVMF_VARS_4M.ms.fd" \
+        "/usr/share/OVMF/OVMF_VARS.ms.fd" \
+        "/usr/share/OVMF/OVMF_VARS_4M.fd" \
+        "/usr/share/OVMF/OVMF_VARS.secboot.fd" \
+        "/usr/share/OVMF/OVMF_VARS.fd" \
+        "/usr/share/edk2/ovmf/OVMF_VARS.secboot.fd" \
+        "/usr/share/edk2-ovmf/x64/OVMF_VARS.secboot.fd" \
+        "/usr/share/edk2-ovmf/x64/OVMF_VARS.fd"; do
+        if [ -n "$p" ] && [ -f "$p" ]; then
+            echo "$p"
+            return 0
+        fi
+    done
+    return 1
+}
+
 ensure_disk() {
     IMAGE_PATH="$1"
     SIZE_GB="$2"
@@ -64,35 +101,54 @@ main() {
 
     ensure_disk "$DISK_IMAGE" "$DISK_GB"
 
-    UEFI_CODE=${VM_UEFI_CODE:-}
-    UEFI_VARS=${VM_UEFI_VARS:-}
+    UEFI_CODE=$(find_uefi_code || true)
+    [ -n "$UEFI_CODE" ] || abort "UEFI code image not found. Ensure ovmf / edk2-ovmf is installed."
 
-    [ -n "$UEFI_CODE" ] && [ -f "$UEFI_CODE" ] || abort "UEFI code image not found (VM_UEFI_CODE=$UEFI_CODE)."
-
-    if [ -n "$UEFI_VARS" ] && [ ! -f "$UEFI_VARS" ]; then
-        log "UEFI vars image not found at $UEFI_VARS, attempting to copy from template..."
-        cp "$UEFI_CODE" "$UEFI_VARS"
+    UEFI_VARS=${VM_UEFI_VARS:-$SCRIPT_DIR/OVMF_VARS.secboot.fd}
+    if [ ! -f "$UEFI_VARS" ]; then
+        VARS_TEMPLATE=$(find_uefi_vars_template || true)
+        if [ -n "$VARS_TEMPLATE" ]; then
+            log "UEFI vars image not found at $UEFI_VARS, initializing from template $VARS_TEMPLATE..."
+            cp "$VARS_TEMPLATE" "$UEFI_VARS"
+            chmod 644 "$UEFI_VARS"
+        else
+            abort "Could not find a valid OVMF VARS template to initialize $UEFI_VARS."
+        fi
     fi
-
-    [ -n "$UEFI_VARS" ] && [ -f "$UEFI_VARS" ] || abort "UEFI vars image not found (VM_UEFI_VARS=$UEFI_VARS)."
 
     DISPLAY_BACKEND=${VM_DISPLAY:-gtk}
 
     KVM_FLAGS=""
     MACHINE_OPTS="-machine q35"
-    if [ -e /dev/kvm ]; then
+    if [ -w /dev/kvm ]; then
         KVM_FLAGS="-enable-kvm"
         MACHINE_OPTS="-machine q35,accel=kvm"
+    elif [ -e /dev/kvm ]; then
+        log "Warning: /dev/kvm exists but is not writable by current user."
+        log "Falling back to TCG software emulation. (Run: sudo usermod -aG kvm \$USER to enable KVM)"
+        MACHINE_OPTS="-machine q35,accel=tcg"
     else
-        log "Warning: /dev/kvm not present, running without KVM acceleration."
+        log "Warning: /dev/kvm not present, running with TCG software emulation."
+        MACHINE_OPTS="-machine q35,accel=tcg"
     fi
 
-    # GL/virgl acceleration requires a working host DRI device, and OVMF's
-    # QemuVideoDxe driver (used by most distro OVMF builds) only speaks the
-    # classic "VGA" device, not virtio-gpu/virtio-vga. Some hosts (e.g.
-    # WSLg) also advertise a display but have no functional GL passthrough,
-    # so allow disabling GL via VM_GL=off, falling back to plain VGA.
-    GL_MODE=${VM_GL:-on}
+    # Detect WSL environment where virgl GL passthrough often fails
+    IS_WSL=0
+    if [ -f /proc/sys/fs/binfmt_misc/WSLInterop ] || grep -qi microsoft /proc/version 2>/dev/null; then
+        IS_WSL=1
+    fi
+
+    if [ -z "${VM_GL:-}" ]; then
+        if [ "$IS_WSL" -eq 1 ]; then
+            log "WSL environment detected: defaulting VM_GL=off for compatibility."
+            GL_MODE="off"
+        else
+            GL_MODE="on"
+        fi
+    else
+        GL_MODE="$VM_GL"
+    fi
+
     if [ "$GL_MODE" = "on" ]; then
         GPU_DEVICE="virtio-vga-gl"
         GL_SUFFIX=",gl=on"
