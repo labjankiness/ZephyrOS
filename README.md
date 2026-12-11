@@ -20,7 +20,7 @@ All editions share the same base: Wayfire desktop, Secure Boot, Ollama runtime. 
 
 ## Status
 
-**Phase 1 — VM-stable with Secure Boot** (current). See [ROADMAP.md](ROADMAP.md) for the full 3-phase plan.
+**Phase 1 — VM-stable with Secure Boot** (current). See [ROADMAP.md](ROADMAP.md) for the full 3-phase plan. Release history: [CHANGELOG.md](CHANGELOG.md).
 
 ## Architecture
 
