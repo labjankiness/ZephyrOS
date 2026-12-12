@@ -713,6 +713,22 @@
             opacity: 1;
             transform: translateY(0);
         }
+
+        /* Feedback form */
+        .feedback { padding: 80px 0; }
+        .feedback-form { max-width: 680px; margin: 32px auto 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; display: grid; gap: 16px; }
+        .feedback-form label { display: grid; gap: 6px; font-size: 0.9rem; color: var(--text-secondary); font-weight: 500; }
+        .feedback-form input, .feedback-form select, .feedback-form textarea { font: inherit; color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+        .feedback-form input:focus, .feedback-form select:focus, .feedback-form textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .feedback-form textarea { min-height: 140px; resize: vertical; }
+        .feedback-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 600px) { .feedback-row { grid-template-columns: 1fr; } }
+        .feedback-form .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+        .feedback-form button[type=submit] { font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: var(--radius-sm); padding: 12px 20px; background: var(--accent); color: #fff; }
+        .feedback-form button[disabled] { opacity: .6; cursor: wait; }
+        .feedback-note { font-size: 0.8rem; color: var(--text-muted); }
+        .feedback-status { font-size: 0.95rem; min-height: 1.2em; }
+        .feedback-status.ok { color: #22c55e; } .feedback-status.err { color: #ef4444; }
     </style>
 </head>
 <body>
@@ -1007,7 +1023,7 @@
             <div class="community-card">
                 <div class="community-icon">&#128172;</div>
                 <h3>Discussions</h3>
-                <p>Ask questions, share ideas, show off your setup, or chat with other ZephyrOS users. This is the best place for general feedback and feature requests.</p>
+                <p>Ask questions, share ideas, show off your setup, or chat with other ZephyrOS users. Use the form below to send us feedback directly.</p>
                 <a href="https://github.com/labjankiness/ZephyrOS/discussions" target="_blank" class="btn-community">
                     <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M1.5 2.75a.25.25 0 01.25-.25h8.5a.25.25 0 01.25.25v5.5a.25.25 0 01-.25.25h-3.5a.75.75 0 00-.53.22L3.5 11.44V9.25a.75.75 0 00-.75-.75h-1a.25.25 0 01-.25-.25v-5.5zM1.75 1A1.75 1.75 0 000 2.75v5.5C0 9.216.784 10 1.75 10H2v1.543a1.457 1.457 0 002.487 1.03L7.061 10h3.189A1.75 1.75 0 0012 8.25v-5.5A1.75 1.75 0 0010.25 1h-8.5zM14.5 4.75a.25.25 0 00-.25-.25h-.5a.75.75 0 010-1.5h.5c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0114.25 12H14v1.543a1.457 1.457 0 01-2.487 1.03L9.22 12.28a.75.75 0 011.06-1.06l2.22 2.22v-2.19a.75.75 0 01.75-.75h1a.25.25 0 00.25-.25v-5.5z"/></svg>
                     Join Discussions
@@ -1017,8 +1033,8 @@
             <div class="community-card">
                 <div class="community-icon">&#128027;</div>
                 <h3>Bug Reports</h3>
-                <p>Found something broken? Open an issue on GitHub with steps to reproduce it. Include your edition, hardware info, and any error messages.</p>
-                <a href="https://github.com/labjankiness/ZephyrOS/issues/new?labels=bug&template=bug_report.md" target="_blank" class="btn-community">
+                <p>Found something broken? Tell us right here with steps to reproduce it. Include your edition, hardware info, and any error messages.</p>
+                <a href="#feedback" data-cat="bug" class="btn-community">
                     <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 9.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/><path d="M8 0a8 8 0 100 16A8 8 0 008 0zM1.5 8a6.5 6.5 0 1113 0 6.5 6.5 0 01-13 0z"/></svg>
                     Report a Bug
                 </a>
@@ -1028,7 +1044,7 @@
                 <div class="community-icon">&#128161;</div>
                 <h3>Feature Requests</h3>
                 <p>Have an idea for a new feature, edition, or improvement? Suggest it and the community can discuss and vote on what gets built next.</p>
-                <a href="https://github.com/labjankiness/ZephyrOS/issues/new?labels=enhancement&title=Feature+Request:+" target="_blank" class="btn-community">
+                <a href="#feedback" data-cat="improvement" class="btn-community">
                     <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M7.775 3.275a.75.75 0 001.06 1.06l1.25-1.25a2 2 0 112.83 2.83l-1.25 1.25a.75.75 0 001.06 1.06l1.25-1.25a3.5 3.5 0 00-4.95-4.95l-1.25 1.25zm-4.69 9.64a2 2 0 010-2.83l1.25-1.25a.75.75 0 00-1.06-1.06l-1.25 1.25a3.5 3.5 0 004.95 4.95l1.25-1.25a.75.75 0 00-1.06-1.06l-1.25 1.25a2 2 0 01-2.83 0z"/><path d="M5.97 10.03a.75.75 0 001.06 0l3-3a.75.75 0 00-1.06-1.06l-3 3a.75.75 0 000 1.06z"/></svg>
                     Suggest Feature
                 </a>
@@ -1044,6 +1060,56 @@
                 </a>
             </div>
         </div>
+    </div>
+</section>
+
+
+<!-- Feedback -->
+<section class="feedback fade-in" id="feedback">
+    <div class="container">
+        <div class="section-label">Talk to us</div>
+        <h2 class="section-title">Send Feedback</h2>
+        <p class="section-desc">Bugs, fixes, ideas, or general thoughts &mdash; send it here and it goes straight to the team. A valid email is required to keep spam out; it is kept private and never published.</p>
+
+        <form class="feedback-form" id="feedbackForm" novalidate>
+            <div class="feedback-row">
+                <label>Type
+                    <select name="category" id="fbCategory" required>
+                        <option value="bug">Bug report</option>
+                        <option value="improvement">Improvement / feature idea</option>
+                        <option value="solution">Solution / fix I found</option>
+                        <option value="feedback">General feedback</option>
+                    </select>
+                </label>
+                <label>Edition
+                    <select name="edition">
+                        <option value="unsure">Not sure / not installed</option>
+                        <option value="core">Core</option><option value="scholar">Scholar</option>
+                        <option value="dev">Dev</option><option value="soc">SOC</option><option value="lite">Lite</option>
+                    </select>
+                </label>
+            </div>
+            <div class="feedback-row">
+                <label>Email (required, kept private)
+                    <input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+                </label>
+                <label>Name (optional, shown publicly)
+                    <input type="text" name="name" maxlength="60" autocomplete="nickname">
+                </label>
+            </div>
+            <label>Title
+                <input type="text" name="title" required maxlength="120">
+            </label>
+            <label>Details
+                <textarea name="body" required minlength="10" maxlength="4000" placeholder="What happened, what you expected, hardware, steps to reproduce..."></textarea>
+            </label>
+            <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+            <!-- Replace data-sitekey with your Cloudflare Turnstile site key (the value below is Cloudflare's always-pass test key). -->
+            <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-theme="auto"></div>
+            <button type="submit" id="fbSubmit">Send</button>
+            <div class="feedback-status" id="fbStatus" role="status" aria-live="polite"></div>
+            <p class="feedback-note">Your title, details and name become public. Do not include passwords or personal information.</p>
+        </form>
     </div>
 </section>
 
@@ -1100,7 +1166,48 @@
         const current = html.getAttribute('data-theme');
         setTheme(current === 'light' ? 'dark' : 'light');
     });
+    // Feedback form
+    const fbForm = document.getElementById('feedbackForm');
+    const fbStatus = document.getElementById('fbStatus');
+    const fbBtn = document.getElementById('fbSubmit');
+    document.querySelectorAll('[data-cat]').forEach(a => a.addEventListener('click', () => {
+        document.getElementById('fbCategory').value = a.dataset.cat;
+    }));
+    const FB_ERRORS = {
+        email: 'Please enter a real, working email address.',
+        email_disposable: 'Disposable email addresses are not accepted.',
+        captcha: 'Verification failed. Please try again.',
+        rate: 'Too many submissions. Please try again later.',
+        invalid: 'Please fill in all required fields (details need at least 10 characters).',
+    };
+    fbForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        fbStatus.className = 'feedback-status';
+        if (!fbForm.reportValidity()) return;
+        const data = Object.fromEntries(new FormData(fbForm));
+        data.turnstile = data['cf-turnstile-response'] || '';
+        delete data['cf-turnstile-response'];
+        fbBtn.disabled = true; fbStatus.textContent = 'Sending...';
+        try {
+            const r = await fetch('/api/feedback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+            const j = await r.json().catch(() => ({}));
+            if (r.ok && j.ok) {
+                fbStatus.className = 'feedback-status ok';
+                fbStatus.textContent = 'Thank you! Your feedback was received.';
+                fbForm.reset();
+            } else {
+                fbStatus.className = 'feedback-status err';
+                fbStatus.textContent = FB_ERRORS[j.error] || 'Something went wrong. Please try again later.';
+            }
+        } catch {
+            fbStatus.className = 'feedback-status err';
+            fbStatus.textContent = 'Could not reach the server. Please try again later.';
+        }
+        if (window.turnstile) window.turnstile.reset();
+        fbBtn.disabled = false;
+    });
 </script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 </body>
 </html>
