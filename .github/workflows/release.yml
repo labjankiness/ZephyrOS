@@ -9,19 +9,25 @@ on:
       tag:
         description: 'Tag name for a manual dry-run release (e.g. v0.0.0-test)'
         required: false
+      edition:
+        description: 'Edition to build (core, scholar, dev, soc, lite, or all)'
+        required: false
+        default: 'all'
 
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
     container:
       image: archlinux:base
       options: --privileged
     strategy:
       fail-fast: false
       matrix:
-        edition: [core, scholar, dev, soc, lite]
+        edition: ${{ fromJSON((github.event.inputs.edition || 'all') == 'all' && '["core","scholar","dev","soc","lite"]' || format('["{0}"]', github.event.inputs.edition)) }}
     steps:
       - name: Install dependencies
         run: |

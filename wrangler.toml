@@ -1,0 +1,27 @@
+# Cloudflare Pages project for the ZephyrOS landing page + feedback API.
+# Static site = docs/, API = functions/api/feedback.js
+name = "zephyros"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "docs"
+
+[vars]
+GITHUB_REPO = "labjankiness/ZephyrOS"
+# Add your custom domain here too, comma-separated.
+ALLOWED_ORIGINS = "https://zephyros-3v3.pages.dev"
+# "true" sends the `feedback` category to GitHub Discussions (needs token permission).
+DISCUSSIONS_ENABLED = "false"
+DISCUSSION_CATEGORY_SLUG = "general"
+
+# Optional best-effort per-IP limit. Create with: wrangler kv namespace create RATE_KV
+[[kv_namespaces]]
+binding = "RATE_KV"
+id = "795b13e3667745d994d561f02322fd7c"
+
+# Private store for submitter emails (kept off GitHub). Create with: wrangler kv namespace create FEEDBACK_KV
+[[kv_namespaces]]
+binding = "FEEDBACK_KV"
+id = "480b22f306ba4a96b4d4cf5facce0541"
+
+# Secrets are NOT stored here. Set them with:
+#   wrangler pages secret put GITHUB_TOKEN --project-name zephyros
+#   wrangler pages secret put TURNSTILE_SECRET --project-name zephyros

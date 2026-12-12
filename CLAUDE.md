@@ -52,7 +52,7 @@ Boot chain: `UEFI → shimx64.efi (MS-signed) → GRUB2 → signed kernel → Wa
 | Edition | Model | Min RAM |
 |---------|-------|---------|
 | scholar | phi3:mini | 8 GB |
-| dev | deepseek-coder-v2:16b-lite | 16 GB |
+| dev | deepseek-coder-v2:16b-lite-instruct-q4_0 | 16 GB |
 | soc | llama3.1:8b | 16 GB |
 | lite | smollm2:1.7b | 4 GB |
 | core | none | 4 GB |
