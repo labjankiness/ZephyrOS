@@ -1,6 +1,6 @@
 # ZephyrOS
 
-**[Website & Downloads](https://labjankiness.github.io/ZephyrOS-WIP/)**
+**[Website & Downloads](https://labjankiness.github.io/ZephyrOS/)**
 
 A minimal, modern Arch-based Linux distribution with a Wayfire Wayland compositor and UEFI Secure Boot support. Inspired by the Windows 11 aesthetic — centered taskbar, frosted launcher, clean animations — without the bloat.
 
@@ -14,13 +14,13 @@ Ships in **5 editions**, each bundling a locally-hosted AI model via Ollama tail
 | **Scholar** | Students | Phi-3 Mini (3.8B) | 8 GB | Firefox, Evince, Xournal++, AI tutor |
 | **Dev** | Developers | DeepSeek Coder V2 16B Lite | 16 GB | Neovim, Helix, Docker, Git, 6 languages |
 | **SOC** | Security analysts | Llama 3.1 8B | 16 GB | Wireshark, nmap, tcpdump, AI triage |
-| **Lite** | Low-end hardware | SmolLM2 1.7B | 4 GB | Mousepad, Midori, minimal footprint |
+| **Lite** | Low-end hardware | SmolLM2 1.7B | 4 GB | Mousepad, Falkon, minimal footprint |
 
 All editions share the same base: Wayfire desktop, Secure Boot, Ollama runtime. The AI model is pulled automatically on first boot.
 
 ## Status
 
-**Phase 1 — VM-stable with Secure Boot** (current). See [ROADMAP.md](ROADMAP.md) for the full 3-phase plan. Release history: [CHANGELOG.md](CHANGELOG.md).
+**Phases 1–2 complete; Phases 3–4 scaffolded** (awaiting bare-metal runs, signing keys and shim submission). See [ROADMAP.md](ROADMAP.md) for the full plan. Release history: [CHANGELOG.md](CHANGELOG.md).
 
 ## Architecture
 
@@ -103,7 +103,7 @@ zephyros/
 ├── theme/                  # Single-command theme application (dark/light)
 ├── vm/                     # QEMU/OVMF launch and Secure Boot validation
 ├── DECISIONS.md            # Design decision rationale
-├── ROADMAP.md              # 3-phase development plan
+├── ROADMAP.md              # Development plan
 ├── SECUREBOOT.md           # Detailed Secure Boot design documentation
 ├── KEYS.md                 # Key management and revocation policy
 ├── USER-GUIDE.md           # Install, verification, upgrade, diagnostics
