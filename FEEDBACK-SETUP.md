@@ -19,13 +19,12 @@ This checks the email *looks real and can receive mail*; it does not prove the s
 
 Already created in Cloudflare: Pages project `zephyros` (https://zephyros-3v3.pages.dev), KV namespaces `zephyros-feedback` and `zephyros-rate` (bound in `wrangler.toml`), Turnstile widget `zephyros-feedback` (site key in `docs/index.html`; its secret is stored as the Pages secret `TURNSTILE_SECRET`).
 
-Still to do: set `GITHUB_TOKEN`, then deploy from your own machine:
+Still to do (no local machine needed): the workflow `.github/workflows/deploy-pages.yml` deploys from GitHub. Add two repository secrets (Settings → Secrets and variables → Actions):
 
-```bash
-npx wrangler login
-npx wrangler pages secret put GITHUB_TOKEN --project-name zephyros
-npx wrangler pages deploy docs --project-name zephyros --branch main
-```
+- `CLOUDFLARE_API_TOKEN` — token with Cloudflare Pages: Edit on your account
+- `FEEDBACK_GITHUB_TOKEN` — fine-grained PAT, this repo only, Issues read/write
+
+Then merge to `main` (it deploys on push to `main`), or run **Actions → Deploy site to Cloudflare Pages → Run workflow**. The Run workflow button only appears once the workflow file is on `main`.
 
 ## One-time setup (from scratch)
 
