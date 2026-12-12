@@ -1104,8 +1104,8 @@
                 <textarea name="body" required minlength="10" maxlength="4000" placeholder="What happened, what you expected, hardware, steps to reproduce..."></textarea>
             </label>
             <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-            <!-- Replace data-sitekey with your Cloudflare Turnstile site key (the value below is Cloudflare's always-pass test key). -->
-            <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-theme="auto"></div>
+            <!-- Cloudflare Turnstile site key (public by design). -->
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGsUh542nTxW62My" data-theme="auto"></div>
             <button type="submit" id="fbSubmit">Send</button>
             <div class="feedback-status" id="fbStatus" role="status" aria-live="polite"></div>
             <p class="feedback-note">Your title, details and name become public. Do not include passwords or personal information.</p>

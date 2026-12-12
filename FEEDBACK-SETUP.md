@@ -15,7 +15,19 @@ All issues also get the label `from-website`.
 
 This checks the email *looks real and can receive mail*; it does not prove the submitter owns it. Proof of ownership needs a confirmation link sent by an email provider (e.g. Resend) — not included.
 
-## One-time setup
+## Current state
+
+Already created in Cloudflare: Pages project `zephyros` (https://zephyros-3v3.pages.dev), KV namespaces `zephyros-feedback` and `zephyros-rate` (bound in `wrangler.toml`), Turnstile widget `zephyros-feedback` (site key in `docs/index.html`; its secret is stored as the Pages secret `TURNSTILE_SECRET`).
+
+Still to do: set `GITHUB_TOKEN`, then deploy from your own machine:
+
+```bash
+npx wrangler login
+npx wrangler pages secret put GITHUB_TOKEN --project-name zephyros
+npx wrangler pages deploy docs --project-name zephyros --branch main
+```
+
+## One-time setup (from scratch)
 
 1. **GitHub token**: fine-grained PAT, *only* `labjankiness/ZephyrOS`, permissions: Issues = Read and write (add Discussions = Read and write if using Discussions). Nothing else.
 2. **Turnstile**: Cloudflare dashboard → Turnstile → add site → copy the site key into `docs/index.html` (`data-sitekey`, replacing the test key) and keep the secret key.
